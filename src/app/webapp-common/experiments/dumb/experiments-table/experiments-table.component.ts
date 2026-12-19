@@ -20,6 +20,10 @@ import {EXPERIMENTS_TABLE_COL_FIELDS} from '~/features/experiments/shared/experi
 import {BaseTableView} from '@common/shared/ui-components/data/table/base-table-view';
 import {getSystemTags, isDevelopment} from '~/features/experiments/shared/experiments.utils';
 import {User} from '~/business-logic/model/users/user';
+import {filesize} from 'filesize';
+import {fileSizeConfigStorage, FileSizePipe} from '@common/shared/pipes/filesize.pipe';
+import {TaskStorage} from '@common/project-storage/storage.utils';
+import {StorageUsage} from '~/business-logic/model/organization/storageUsage';
 import {sortByArr} from '@common/shared/pipes/show-selected-first.pipe';
 import {NoUnderscorePipe} from '@common/shared/pipes/no-underscore.pipe';
 import {DatePipe, NgTemplateOutlet, TitleCasePipe} from '@angular/common';
@@ -111,6 +115,7 @@ import {FilterPipe} from '@common/shared/pipes/filter.pipe';
     IsRowSelectedPipe,
     ReplaceViaMapPipe,
     DurationPipe,
+    FileSizePipe,
     TimeAgoPipe,
     FilterPipe
   ]
@@ -124,6 +129,9 @@ export class ExperimentsTableComponent extends BaseTableView {
     $implicit: IExperimentInfo;
   }>>(null);
   tableCols = input<ISmCol[]>();
+  storage = input<TaskStorage>();
+  storageFailed = input(false);
+  protected readonly fileSizeConfigStorage = fileSizeConfigStorage;
   experiments = input<ITableExperiment[]>();
   selectedExperimentsDisableAvailable = input<Record<string, CountAvailableAndIsDisableSelectedFiltered>>();
   users = input<User[]>();
@@ -298,6 +306,11 @@ export class ExperimentsTableComponent extends BaseTableView {
         this.tableCols()[0].hidden = true;
       }
     })
+  }
+
+  protected storageTooltip(usage: StorageUsage) {
+    const size = (bytes: number) => filesize(bytes, fileSizeConfigStorage);
+    return `Metrics ${size(usage.metrics_bytes)}, artifacts ${size(usage.artifacts_bytes)}`;
   }
 
   calcOptionalTagsList() {

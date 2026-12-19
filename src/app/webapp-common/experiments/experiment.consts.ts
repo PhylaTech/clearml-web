@@ -144,6 +144,17 @@ export const INITIAL_EXPERIMENT_TABLE_COLS: ISmCol[] = [
     style: {width: '150px'}
   },
   {
+    // Sizes come from organization.get_storage_stats, not from the task: the empty getter keeps the column out of
+    // only_fields, and the server cannot sort or filter on it.
+    id: EXPERIMENTS_TABLE_COL_FIELDS.STORAGE,
+    getter: [],
+    headerType: ColHeaderTypeEnum.title,
+    sortable: false,
+    filterable: false,
+    header: 'STORAGE',
+    style: {width: '120px'}
+  },
+  {
     id: EXPERIMENTS_TABLE_COL_FIELDS.PARENT,
     getter: [EXPERIMENTS_TABLE_COL_FIELDS.PARENT, 'parent.project.id', 'parent.project.name'],
     headerType: ColHeaderTypeEnum.sortFilter,

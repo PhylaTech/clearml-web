@@ -29,6 +29,7 @@ export const EXPERIMENTS_TABLE_COL_FIELDS = {
   LAST_ITERATION: 'last_iteration' as ExperimentTableColFieldsEnum,
   COMMENT       : 'comment' as ExperimentTableColFieldsEnum,
   ACTIVE_DURATION: 'active_duration' as ExperimentTableColFieldsEnum,
+  STORAGE       : 'storage' as ExperimentTableColFieldsEnum,
   PROJECT       : 'project.name' as ExperimentTableColFieldsEnum,
   METRIC        : 'project.name' as ExperimentTableColFieldsEnum,
   HYPER_PARAM   : 'project.name' as ExperimentTableColFieldsEnum,

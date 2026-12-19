@@ -159,6 +159,20 @@
         @case (experimentsTableColFields.ACTIVE_DURATION) {
           <span class="ellipsis">{{ experiment.active_duration | duration }}</span>
         }
+        @case (experimentsTableColFields.STORAGE) {
+          @if (storageFailed()) {
+            <span class="ellipsis storage-empty" smTooltip="Storage sizes could not be loaded">n/a</span>
+          } @else {
+            @let usage = storage()?.get(experiment.id);
+            @if (usage) {
+              <span class="ellipsis" [smTooltip]="storageTooltip(usage)">{{ usage.total_bytes | filesize: fileSizeConfigStorage }}</span>
+            } @else if (usage === null) {
+              <span class="ellipsis storage-empty" smTooltip="No metrics or artifact sizes are stored for this task">-</span>
+            } @else {
+              <span class="storage-loading"></span>
+            }
+          }
+        }
         @case (experimentsTableColFields.COMMENT) {
           <span class="ellipsis" smShowTooltipIfEllipsis [smTooltip]="experiment.comment">{{ experiment.comment }}</span>
         }

@@ -125,7 +125,7 @@ export class SelectExperimentsForCompareComponent implements OnInit, OnDestroy {
     }))
   );
   tableCols = computed(() => this.tableColsTemp()
-    .filter(col => (!col.hidden || col.id === 'project.name'))
+    .filter(col => (!col.hidden || col.id === 'project.name') && col.id !== EXPERIMENTS_TABLE_COL_FIELDS.STORAGE)
     .map(col => ({
         ...col,
         hidden: false,

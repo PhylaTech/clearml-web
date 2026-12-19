@@ -1,6 +1,6 @@
 import {OrganizationGetStorageStatsResponse} from '~/business-logic/model/organization/organizationGetStorageStatsResponse';
 import {StorageUsage} from '~/business-logic/model/organization/storageUsage';
-import {getEntityRows, getScopeUsage, getSubProjectRows, hasUsage, sortRows, usageToRow} from './storage.utils';
+import {addTaskStorage, getEntityRows, getScopeUsage, getSubProjectRows, hasUsage, sortRows, usageToRow} from './storage.utils';
 
 const usage = (scalars: number, artifacts = 0, count = 1): StorageUsage => ({
   events_count: {scalars: count, plots: 0, logs: 0, debug_samples: 0},
@@ -57,5 +57,21 @@ describe('storage utils', () => {
     const sorted = sortRows(getSubProjectRows(res, 'a'), 'total', 1);
     expect(sorted.map(r => r.total)).toEqual([10, 10, 50]);
     expect(sortRows(getSubProjectRows(res, 'a'), 'name', -1)[0].name).toBe('two');
+  });
+
+  it('adds sizes to the known ones and marks requested tasks without data', () => {
+    const known = new Map([['t0', usage(5)]]);
+    const next = addTaskStorage(known, {...res, entities: res.entities, missing_ids: ['t2']});
+    expect([...next.keys()]).toEqual(['t0', 't2', 't1']);
+    expect(next.get('t1').total_bytes).toBe(50);
+    expect(next.get('t2')).toBeNull();
+    expect(next.get('t0').total_bytes).toBe(5);
+    expect(known.size).toBe(1);
+  });
+
+  it('treats requested ids that the response does not mention as having no data', () => {
+    const next = addTaskStorage(new Map(), {...res, entities: res.entities.slice(0, 1), missing_ids: undefined}, ['t1', 'ghost']);
+    expect(next.get('ghost')).toBeNull();
+    expect(next.get('t1').total_bytes).toBe(res.entities[0].usage.total_bytes);
   });
 });

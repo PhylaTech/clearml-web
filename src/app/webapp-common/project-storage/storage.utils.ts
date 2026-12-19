@@ -86,3 +86,15 @@ export const sortRows = (rows: StorageRow[], field: keyof StorageRow, order: 1 |
 
 export const hasUsage = (usage: StorageUsage): boolean =>
   !!usage && (usage.total_bytes > 0 || Object.values(usage.events_count).some(count => count > 0));
+
+/** Sizes by task id. A null size means nothing is stored for the task. */
+export type TaskStorage = ReadonlyMap<string, StorageUsage | null>;
+
+/** Requested ids that the response neither returns nor lists as missing count as having no data, not as pending. */
+export const addTaskStorage = (known: TaskStorage, res: OrganizationGetStorageStatsResponse, requested: string[] = []): TaskStorage =>
+  new Map([
+    ...known,
+    ...requested.map((id): [string, null] => [id, null]),
+    ...(res.missing_ids ?? []).map((id): [string, null] => [id, null]),
+    ...res.entities.map((e): [string, StorageUsage] => [e.id, e.usage]),
+  ]);

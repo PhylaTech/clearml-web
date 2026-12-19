@@ -75,6 +75,8 @@
         [initialColumns]="tableCols"
         [colsOrder]="(tableColsOrder$ | ngrxPush)"
         [tableCols]="tableCols$| ngrxPush"
+        [storage]="storage.sizes()"
+        [storageFailed]="storage.failed()"
         [experiments]="$any(experiments$ | ngrxPush)"
         [users]="users()"
         [hyperParamsOptions]="hyperParamsOptions$ | ngrxPush"

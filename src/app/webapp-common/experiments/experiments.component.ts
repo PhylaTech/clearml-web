@@ -123,6 +123,8 @@ import {
 import {RetryFooterItem} from '@common/shared/entity-page/footer-items/retry-footer-item';
 import {computedPrevious} from 'ngxtension/computed-previous';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
+import {EXPERIMENTS_TABLE_COL_FIELDS} from '~/features/experiments/shared/experiments.const';
+import {injectTaskStorage} from '@common/project-storage/task-storage';
 import {setExperiment} from '@common/experiments/actions/common-experiments-info.actions';
 import {selectMetricsLoading, selectSelectedExperiment} from '~/features/experiments/reducers';
 import {ProjectsGetUserNamesRequest} from '~/business-logic/model/projects/projectsGetUserNamesRequest';
@@ -220,6 +222,10 @@ export class ExperimentsComponent extends BaseEntityPageComponent implements OnD
     distinctUntilChanged((a, b) => isEqual(a, b)),
     map(cols => cols.filter(col => !col.hidden))
   );
+  private storageColShown = toSignal(this.tableCols$.pipe(map(cols => cols.some(col => col.id === EXPERIMENTS_TABLE_COL_FIELDS.STORAGE))));
+  private loadedExperiments = toSignal(this.experiments$);
+  protected storage = injectTaskStorage(computed(() =>
+    this.storageColShown() ? (this.loadedExperiments() ?? []).map(experiment => experiment.id) : null));
   override tableMode = this.store.selectSignal(selectTableMode);
   // .pipe(tap(tableMode => this.tableMode = tableMode));
   protected showCompareScalarSettings$ = this.store.select(selectShowCompareScalarSettings);

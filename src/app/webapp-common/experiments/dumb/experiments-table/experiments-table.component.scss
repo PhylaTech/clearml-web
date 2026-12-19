@@ -36,6 +36,18 @@
     height: 100%;
   }
 
+  .storage-empty {
+    color: var(--color-on-surface-variant);
+  }
+
+  .storage-loading {
+    display: block;
+    width: 48px;
+    height: 10px;
+    border-radius: 5px;
+    background-color: var(--color-surface-container-high);
+  }
+
   .experiment-name {
     font-weight: 500;
     text-overflow: ellipsis;
