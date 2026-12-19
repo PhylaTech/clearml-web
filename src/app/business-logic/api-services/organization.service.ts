@@ -33,6 +33,8 @@ import { Configuration }                                     from '../configurat
 import {OrganizationPrepareDownloadForGetAllRequest} from '~/business-logic/model/organization/organizationPrepareDownloadForGetAllRequest';
 import {OrganizationGetProjectWorkloadsRequest} from '~/business-logic/model/organization/organizationGetProjectWorkloadsRequest';
 import {OrganizationGetProjectWorkloadsResponse} from '~/business-logic/model/organization/organizationGetProjectWorkloadsResponse';
+import {OrganizationGetStorageStatsRequest} from '~/business-logic/model/organization/organizationGetStorageStatsRequest';
+import {OrganizationGetStorageStatsResponse} from '~/business-logic/model/organization/organizationGetStorageStatsResponse';
 import {ApiOptions} from '~/business-logic/api-services/api';
 
 
@@ -254,6 +256,22 @@ export class ApiOrganizationService {
    */
   public organizationGetProjectWorkloads(request: OrganizationGetProjectWorkloadsRequest, options?: ApiOptions): Observable<any> {
     return this.apiRequest.post<OrganizationGetProjectWorkloadsResponse>(`${this.basePath}/organization.get_project_workloads`,
+      request,
+      {
+        headers: this.defaultHeaders,
+        withCredentials: this.configuration.withCredentials
+      },
+      options
+    );
+  }
+
+  /**
+   * Get the storage usage of the company per project and per task or model
+   * @param request request body
+   * @param options flags and headers to use in webapp
+   */
+  public organizationGetStorageStats(request: OrganizationGetStorageStatsRequest, options?: ApiOptions): Observable<OrganizationGetStorageStatsResponse> {
+    return this.apiRequest.post<OrganizationGetStorageStatsResponse>(`${this.basePath}/organization.get_storage_stats`,
       request,
       {
         headers: this.defaultHeaders,

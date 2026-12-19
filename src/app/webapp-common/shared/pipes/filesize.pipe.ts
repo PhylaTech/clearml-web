@@ -4,7 +4,7 @@ import {filesize, FilesizeOptions} from 'filesize';
 export const fileSizeConfigStorage = {
   base: 2,
   round: 2,
-  symbols: {KiB: 'KB', kB: 'KB', k: 'K', B: 'B', MiB: 'MB', MB: 'MB', GiB: 'GB' } as unknown
+  symbols: {KiB: 'KB', kB: 'KB', k: 'K', B: 'B', MiB: 'MB', MB: 'MB', GiB: 'GB', TiB: 'TB', PiB: 'PB' } as unknown
 } as FilesizeOptions;
 
 export const fileSizeConfigCount = {

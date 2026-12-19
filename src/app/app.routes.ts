@@ -68,6 +68,12 @@ export const routes: Routes = [
                 data: {search: false, archiveLabel: ''},
                 canDeactivate: [resetContextMenuGuard]
               },
+              {
+                path: 'storage',
+                loadComponent: () => import('./webapp-common/project-storage/storage-page/storage-page.component').then(c => c.StoragePageComponent),
+                data: {search: false, archiveLabel: ''},
+                canDeactivate: [resetContextMenuGuard]
+              },
               {path: 'projects', loadChildren: () => import('./features/projects/projects.routes').then(r => r.routes)},
               {path: 'experiments', redirectTo: 'tasks'},
               {

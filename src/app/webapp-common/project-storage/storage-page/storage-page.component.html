@@ -1,0 +1,141 @@
+@if (data.error()) {
+  <div class="empty-state">
+    <div class="title-icon">
+      <mat-icon fontSet="al" fontIcon="al-ico-no-data-graph" class="xxl"></mat-icon>
+    </div>
+    @if (unsupported()) {
+      <div class="title">Storage usage is not available on this server</div>
+      <div class="sub-title">Upgrade the server to a version that provides organization.get_storage_stats</div>
+    } @else {
+      <div class="title">Failed to load storage usage</div>
+      <div class="sub-title">Check the connection to the server and reload the page</div>
+    }
+  </div>
+} @else if (!data.isLoading()) {
+  @if (noData()) {
+    <div class="empty-state">
+      <div class="title-icon">
+        <mat-icon fontSet="al" fontIcon="al-ico-no-data-graph" class="xxl"></mat-icon>
+      </div>
+      <div class="title">No storage usage to show</div>
+      <div class="sub-title">Report metrics or upload artifacts from tasks to see storage usage</div>
+    </div>
+  } @else {
+    <div class="cards">
+      <div class="card">
+        <div class="card__header">
+          {{ allProjects() ? 'Workspace Storage' : 'Project Storage' }}
+          <span class="card__as-of" [smTooltip]="'Computed in ' + data.value().compute_seconds + ' s, cached on the server for a short time'">
+            As of {{ data.value().as_of | date: 'mediumTime' }}
+          </span>
+        </div>
+        <div class="summary">
+          <div class="summary__total">
+            <div class="summary__value" data-id="storageTotal">{{ scope().total_bytes | filesize: fileSizeConfigStorage }}</div>
+            <div class="summary__caption">
+              @if (allProjects()) {
+                Metrics and artifacts of all projects
+              } @else {
+                {{ share() }}% of the workspace total of {{ data.value().total.total_bytes | filesize: fileSizeConfigStorage }}
+              }
+            </div>
+          </div>
+          <div class="summary__breakdown">
+            <div class="bar">
+              @for (part of breakdown(); track part.label) {
+                @if (part.bytes) {
+                  <div class="bar__part" [style.width.%]="part.percent" [style.background-color]="part.color" [smTooltip]="part.label"></div>
+                }
+              }
+            </div>
+            <div class="legend">
+              @for (part of breakdown(); track part.label) {
+                <div class="legend__item">
+                  <span class="legend__dot" [style.background-color]="part.color"></span>
+                  <span class="legend__label">{{ part.label }}</span>
+                  <span class="legend__value">{{ part.bytes | filesize: fileSizeConfigStorage }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">{{ allProjects() ? 'Projects' : 'Sub-projects' }}</div>
+        <div class="card__table" [style.height.px]="44 + projectRows().length * 40">
+          <sm-table
+            [tableData]="projectRows()"
+            [columns]="projectCols"
+            [reorderableColumns]="false"
+            [resizableColumns]="false"
+            [scrollable]="true"
+            [rowsNumber]="100"
+            [rowHeight]="40"
+            [selectionMode]="null"
+            >
+            <ng-template let-col let-row="rowData" pTemplate="body">
+              @if (col.id === 'name') {
+                <span class="first-content ellipsis" [smTooltip]="row.name" smShowTooltipIfEllipsis>{{ row.name }}</span>
+              } @else {
+                <span class="ellipsis">{{ row[col.id] | filesize: fileSizeConfigStorage }}</span>
+              }
+            </ng-template>
+            <ng-template let-col pTemplate="sort-filter">
+              <sm-table-filter-sort
+                [class.first]="col.id === 'name'"
+                [column]="col"
+                [sortOrder]="sortOrder(projectSort())[col.id]"
+                (sortOrderChanged)="sortChanged(projectSort, col.id)">
+              </sm-table-filter-sort>
+            </ng-template>
+          </sm-table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">Largest Tasks and Models</div>
+        <div class="card__table" [style.height.px]="44 + taskRows().length * 40">
+          <sm-table
+            [tableData]="taskRows()"
+            [columns]="taskCols"
+            [reorderableColumns]="false"
+            [resizableColumns]="false"
+            [scrollable]="true"
+            [rowsNumber]="100"
+            [rowHeight]="40"
+            [selectionMode]="null"
+            >
+            <ng-template let-col let-row="rowData" pTemplate="body">
+              @if (col.id === 'name') {
+                <span class="first-content ellipsis" [smTooltip]="row.name + ' (' + row.type + ' ' + row.id + ')'" smShowTooltipIfEllipsis>
+                  <a [routerLink]="['/projects', row.projectId || '*', row.type === 'model' ? 'models' : 'tasks', row.id]">{{ row.name }}</a>
+                  <span class="muted">{{ row.type }} {{ row.shortId }}</span>
+                </span>
+              } @else if (col.id === 'project') {
+                <span class="ellipsis" [smTooltip]="row.project" smShowTooltipIfEllipsis>{{ row.project }}</span>
+              } @else {
+                <span class="ellipsis">{{ row[col.id] | filesize: fileSizeConfigStorage }}</span>
+              }
+            </ng-template>
+            <ng-template let-col pTemplate="sort-filter">
+              <sm-table-filter-sort
+                [class.first]="col.id === 'name'"
+                [column]="col"
+                [sortOrder]="sortOrder(taskSort())[col.id]"
+                (sortOrderChanged)="sortChanged(taskSort, col.id)">
+              </sm-table-filter-sort>
+            </ng-template>
+          </sm-table>
+        </div>
+      </div>
+
+      <div class="footnote">
+        Metrics sizes are apportioned from the size of the Elasticsearch event indices, artifact sizes are as reported by the tasks. Model files and debug sample files are not included.
+        @if (deletedEvents()) {
+          The workspace total includes the space of {{ deletedEvents() | number }} deleted events that Elasticsearch frees when it merges segments.
+        }
+      </div>
+    </div>
+  }
+}
